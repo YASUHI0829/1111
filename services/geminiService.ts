@@ -1,17 +1,18 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 
 export class GeminiService {
-  private ai: GoogleGenAI;
-
-  constructor() {
-    this.ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
-  }
-
   async getGameCommentary(score: number, snakeLength: number, boardState: string) {
     try {
-      const response = await this.ai.models.generateContent({
-        model: 'gemini-3-flash-latest',
+      // 动态获取 API KEY，避免初始化时的 ReferenceError
+      const apiKey = typeof process !== 'undefined' ? process.env.API_KEY : '';
+      if (!apiKey) {
+        return "System standby. Connect to AI for strategy.";
+      }
+
+      const ai = new GoogleGenAI({ apiKey });
+      const response = await ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
         contents: `I am playing a Snake game. Current Score: ${score}, Snake Length: ${snakeLength}. The board is ${boardState}. 
         Give me a very short, witty, and encouraging comment (max 15 words) as an AI game coach. 
         If I just crashed, make it a funny "roast". If I'm doing well, be impressed.`,
@@ -20,10 +21,10 @@ export class GeminiService {
           maxOutputTokens: 50,
         }
       });
-      return response.text || "Keep going, champion!";
+      return response.text || "Keep your eyes on the data segments!";
     } catch (error) {
       console.error("Gemini Commentary Error:", error);
-      return "Focus on the next apple!";
+      return "Focus on the signal, ignore the noise.";
     }
   }
 }
