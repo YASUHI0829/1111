@@ -1,0 +1,18 @@
+name: Agent or RAG task
+description: Improve orchestration, retrieval, evidence or evaluation
+title: "[Agent/RAG] "
+labels: ["agent", "rag"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Evaluation plan
+      description: Define retrieval or workflow metrics and counterexamples.
+    validations:
+      required: true

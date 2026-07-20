@@ -1,0 +1,10 @@
+{
+  "power_kw": 5.5,
+  "input_speed_rpm": 960,
+  "target_ratio": 3.2,
+  "service_factor": 1.2,
+  "efficiency": 0.96,
+  "target_life_hours": 12000,
+  "gear_type": "spur",
+  "pressure_angle_deg": 20
+}

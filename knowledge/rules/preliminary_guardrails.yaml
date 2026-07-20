@@ -1,0 +1,18 @@
+rule_pack: preliminary-gearbox-v0.1
+status: architecture-validation-only
+rules:
+  - id: GBX-RATIO-001
+    type: deterministic
+    severity: warning
+    condition: relative_ratio_error > 0.02
+    source: internal-mvp-guardrail
+  - id: GBX-GEAR-UNDERCUT-001
+    type: deterministic
+    severity: error
+    condition: pinion_teeth < 18
+    source: internal-conservative-mvp-guardrail
+  - id: GBX-STRENGTH-001
+    type: release_gate
+    severity: critical
+    condition: formal_gear_strength_check_missing
+    source: product-safety-policy

@@ -1,0 +1,26 @@
+name: Engineering task
+description: Add or improve a deterministic engineering capability
+title: "[Engineering] "
+labels: ["engineering"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Describe the component, calculation, standard or geometry capability.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Authoritative sources
+      description: List standard IDs, sections, licensed references or golden cases.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include numerical tolerances, tests and release gates.
+    validations:
+      required: true
