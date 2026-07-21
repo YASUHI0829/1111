@@ -1,18 +1,18 @@
-rule_pack: preliminary-gearbox-v0.1
-status: architecture-validation-only
+rule_pack_id: gearbox-preliminary-guardrails
+version: 0.1.0
+status: research_only
 rules:
-  - id: GBX-RATIO-001
-    type: deterministic
-    severity: warning
-    condition: relative_ratio_error > 0.02
-    source: internal-mvp-guardrail
-  - id: GBX-GEAR-UNDERCUT-001
-    type: deterministic
-    severity: error
-    condition: pinion_teeth < 18
-    source: internal-conservative-mvp-guardrail
-  - id: GBX-STRENGTH-001
+  - rule_id: GBX-RATIO-001
+    description: Flag transmission-ratio deviation above two percent.
+    type: deterministic_guardrail
+    threshold: 0.02
+    source: project_rule
+  - rule_id: GBX-GEAR-UNDERCUT-001
+    description: MVP guardrail for minimum spur-pinion tooth count.
+    type: deterministic_guardrail
+    minimum_teeth: 18
+    source: project_rule
+  - rule_id: GBX-STRENGTH-001
+    description: Block production use until formal bending/contact checks exist.
     type: release_gate
-    severity: critical
-    condition: formal_gear_strength_check_missing
-    source: product-safety-policy
+    source: project_rule

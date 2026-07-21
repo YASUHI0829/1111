@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071018">
+  <title>Gearbox CAD Agent</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">G</span><div><b>GEARBOX CAD AGENT</b><small>Engineering Intelligence Workbench</small></div></div>
+      <div class="top-actions"><span class="engine-pill">ENGINE 0.2.0</span><button id="exportButton">Export design JSON</button></div>
+    </header>
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <div class="panel-title">PROJECT MODEL</div>
+        <div class="tree">
+          <div class="tree-row active"><span>▾</span><b>Single-stage reducer</b></div>
+          <div class="tree-row child"><span>◈</span>Requirements</div>
+          <div class="tree-row child"><span>⚙</span>Gear pair</div>
+          <div class="tree-row child"><span>┃</span>Input shaft</div>
+          <div class="tree-row child"><span>┃</span>Output shaft</div>
+          <div class="tree-row child"><span>▣</span>Bearing screening</div>
+          <div class="tree-row child"><span>⬡</span>Housing envelope</div>
+          <div class="tree-row child warning"><span>!</span>Release gates</div>
+        </div>
+        <div class="panel-title section-gap">DESIGN INPUT</div>
+        <form id="designForm" class="form-grid">
+          <label>Power <span>kW</span><input name="power_kw" type="number" step="0.1" value="5.5" min="0.1"></label>
+          <label>Input speed <span>rpm</span><input name="input_speed_rpm" type="number" value="960" min="1"></label>
+          <label>Target ratio <span>i</span><input name="target_ratio" type="number" step="0.01" value="3.2" min="1.1" max="8"></label>
+          <label>Service factor <span>K</span><input name="service_factor" type="number" step="0.05" value="1.2" min="1"></label>
+          <label>Design life <span>h</span><input name="target_life_hours" type="number" value="12000" min="1"></label>
+          <label>Bending safety <span>S</span><input name="desired_bending_safety" type="number" step="0.05" value="1.35" min="1"></label>
+          <button class="primary" type="submit">Run engineering workflow</button>
+        </form>
+      </aside>
+      <section class="center-stage">
+        <div class="stage-toolbar panel"><div class="tabs"><button class="tab active">3D / Profile</button><button class="tab">Engineering report</button></div><div class="view-tools">◉ Fit &nbsp; ⤢ Inspect &nbsp; ⟳ Regenerate</div></div>
+        <div class="viewport panel">
+          <div class="viewport-grid"></div>
+          <svg id="gearCanvas" viewBox="0 0 1100 650" aria-label="Parametric involute gear preview"></svg>
+          <div class="view-cube"><b>TOP</b><span>FRONT</span></div>
+          <div class="axis"><i class="x"></i><i class="y"></i><i class="z"></i><small>X&nbsp;&nbsp;Y&nbsp;&nbsp;Z</small></div>
+          <div class="viewport-caption"><b>INVOLUTE MESH PREVIEW</b><span id="meshCaption">m 3.0 · 20 / 64 teeth</span></div>
+        </div>
+        <div class="bottom-panel panel">
+          <div class="panel-title">AGENT TRACE & VALIDATION</div>
+          <div id="trace" class="trace"></div>
+        </div>
+      </section>
+      <aside class="right-panel panel">
+        <div class="panel-title">LIVE RESULTS</div>
+        <div id="kpis" class="kpis"></div>
+        <div class="panel-title section-gap">ENGINEERING CHECKS</div>
+        <div id="checks" class="checks"></div>
+        <div class="panel-title section-gap">CAD PARAMETERS</div>
+        <div id="parameters" class="parameter-table"></div>
+      </aside>
+    </main>
+    <footer class="statusbar"><span><i class="status-dot"></i> Deterministic core ready</span><span id="statusText">Preliminary release gate active</span><span>Units: mm · N · MPa</span></footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

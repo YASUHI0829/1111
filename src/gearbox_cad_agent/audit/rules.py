@@ -6,15 +6,14 @@ from gearbox_cad_agent.domain.models import DesignRequest, DesignResult, Finding
 def run_preliminary_audit(request: DesignRequest, result: DesignResult) -> list[Finding]:
     findings: list[Finding] = []
 
-    ratio_error = abs(result.geometry.actual_ratio - request.target_ratio) / request.target_ratio
-    if ratio_error > 0.02:
+    if result.geometry.ratio_error_percent > 1.0:
         findings.append(
             Finding(
                 rule_id="GBX-RATIO-001",
                 severity="warning",
                 field="actual_ratio",
-                message=f"Actual ratio differs from target by {ratio_error:.2%}.",
-                suggested_action="Search a wider tooth-count range or allow profile shift/multi-stage design.",
+                message=f"Actual ratio differs from target by {result.geometry.ratio_error_percent:.2f}%.",
+                suggested_action="Search a wider tooth-count range or move to a multi-stage architecture.",
             )
         )
 
@@ -24,27 +23,56 @@ def run_preliminary_audit(request: DesignRequest, result: DesignResult) -> list[
                 rule_id="GBX-GEAR-UNDERCUT-001",
                 severity="error",
                 field="pinion_teeth",
-                message="Pinion tooth count is below the MVP undercut guardrail.",
-                suggested_action="Increase pinion teeth or apply a verified profile-shift design.",
+                message="Pinion tooth count is below the current undercut guardrail.",
+                suggested_action="Increase tooth count or implement a verified profile-shift design.",
             )
         )
 
-    if request.gear_type == "helical":
+    minimum_safety = min(
+        result.strength.pinion_bending_safety, result.strength.gear_bending_safety
+    )
+    if minimum_safety < request.desired_bending_safety:
         findings.append(
             Finding(
-                rule_id="GBX-HELICAL-001",
+                rule_id="GBX-BENDING-SCREEN-001",
+                severity="error",
+                field="module_mm",
+                message=(
+                    f"Screening bending safety {minimum_safety:.2f} is below the requested "
+                    f"{request.desired_bending_safety:.2f}."
+                ),
+                suggested_action="Increase module or face width, or select a stronger material.",
+            )
+        )
+
+    if result.loads.pitch_line_velocity_m_s > 20.0:
+        findings.append(
+            Finding(
+                rule_id="GBX-VELOCITY-001",
                 severity="warning",
-                message="Helical gear axial force and normal-module conversion are not implemented in V0.1.",
-                suggested_action="Use spur gears for the current MVP or implement the helical calculation pack.",
+                message="Pitch-line velocity is outside the intended low/medium-speed MVP range.",
+                suggested_action="Use a verified dynamic factor, quality grade, lubrication and thermal model.",
+            )
+        )
+
+    if result.geometry.ratio_error_percent <= 0.1:
+        findings.append(
+            Finding(
+                rule_id="GBX-RATIO-INFO-001",
+                severity="info",
+                message="The selected tooth pair closely matches the requested transmission ratio.",
             )
         )
 
     findings.append(
         Finding(
-            rule_id="GBX-STRENGTH-001",
+            rule_id="GBX-FORMAL-STANDARD-001",
             severity="critical",
-            message="Formal tooth-root bending and contact stress checks are not implemented yet.",
-            suggested_action="Complete a standard-compliant strength calculation before manufacturing use.",
+            message=(
+                "Formal standard-compliant root, pitting, scuffing, shaft fatigue, bearing catalog, "
+                "fit/tolerance and housing checks remain required before manufacturing release."
+            ),
+            suggested_action="Complete the M1 engineering verification pack and independent review.",
         )
     )
     return findings

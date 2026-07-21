@@ -10,4 +10,4 @@ lint:
 	ruff check src tests scripts
 
 demo:
-	python scripts/run_mvp_demo.py examples/design_request.json
+	python scripts/run_mvp_demo.py --input examples/design_request.json

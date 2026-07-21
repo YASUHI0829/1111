@@ -1,29 +1,43 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
 
 [project]
 name = "gearbox-cad-agent"
-version = "0.1.0"
-description = "Standard-grounded RAG and Agent platform for auditable gearbox CAD automation"
+version = "0.2.0"
+description = "Auditable RAG and Agent platform for deterministic gearbox design and parametric CAD"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [{name = "YASUHI0829"}]
 dependencies = []
 
-[project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
-cad = ["cadquery>=2.4"]
-api = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.8"]
-rag = ["qdrant-client>=1.10", "llama-index>=0.11"]
-agent = ["langgraph>=0.2"]
+[project.scripts]
+gearbox-cad-agent = "gearbox_cad_agent.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2,<10",
+  "ruff>=0.9,<1",
+  "mypy>=1.13,<2"
+]
+api = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.34,<1"
+]
+ai = [
+  "langgraph>=1,<2",
+  "llama-index-core>=0.14,<0.15",
+  "qdrant-client>=1.16,<2",
+  "sentence-transformers>=3,<6"
+]
+cad = ["cadquery>=2.5,<3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gearbox_cad_agent"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+addopts = "-q"
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -32,3 +46,4 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

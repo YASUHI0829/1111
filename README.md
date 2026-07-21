@@ -1,113 +1,155 @@
 # Gearbox CAD Agent
 
-A standard-grounded, auditable **RAG + Agent + parametric CAD** platform for mechanical design automation, starting from a single-stage cylindrical gearbox.
+> **Auditable RAG + Agent + deterministic engineering + parametric CAD**, beginning with a single-stage spur gearbox.
 
-## Product idea
+The project is designed as an engineering product rather than a chat demo. An LLM may interpret requirements, retrieve evidence, choose tools and explain results, but numerical design, unit conversion, release gates and geometry are implemented as versioned deterministic code.
 
-The system does not ask an LLM to invent engineering answers or geometry. It uses the LLM only to interpret requirements, retrieve evidence, plan deterministic tool calls, explain results and propose bounded changes.
+## What V0.2 can do now
+
+- accept power, speed, ratio, duty, life, material and packaging constraints;
+- select a compact tooth pair and a standard module;
+- calculate torque, pitch-line velocity, tangential/radial/normal gear loads;
+- run transparent Lewis tooth-root bending screening and safety-factor selection;
+- estimate combined bending/torsion shaft diameters;
+- estimate ball-bearing L10 dynamic-capacity requirements;
+- produce a preliminary housing packaging envelope;
+- generate analytic involute tooth profiles for both gears;
+- export a reproducible design bundle containing JSON, CAD parameters, SVG and a polished HTML engineering report;
+- retrieve traceable evidence from a dependency-free local knowledge index;
+- run an explicit Agent-style workflow with validation, retrieval, calculation, reporting and release review;
+- expose an optional FastAPI endpoint;
+- generate STEP/STL through the optional CadQuery backend;
+- provide a deployable CAD-style web workbench with live gear generation, engineering checks, Agent trace and JSON export.
+
+![Architecture](https://img.shields.io/badge/core-deterministic-4dd9ff)
+![Tests](https://img.shields.io/badge/tests-26%20passing-55e6ac)
+![Release](https://img.shields.io/badge/manufacturing-blocked%20until%20formal%20verification-f5c451)
+
+## Product loop
 
 ```text
-requirements
-  -> standards / rule retrieval
-  -> deterministic calculations
-  -> parametric CAD
-  -> drawing generation
-  -> engineering and geometry audit
-  -> bounded repair
+natural-language / structured requirement
+  -> requirement normalization
+  -> governed evidence retrieval
+  -> deterministic engineering calculations
+  -> analytic gear geometry and parametric CAD
+  -> report, geometry and engineering audit
+  -> bounded change proposal
+  -> complete regression run
   -> human approval
 ```
 
-## Current MVP
+## Interactive engineering workbench
 
-Implemented now:
+The `web/` directory is a zero-dependency deployable product demo. It includes:
 
-- structured gearbox design request;
-- preliminary ratio, torque, module and shaft estimates;
-- deterministic audit findings and release gates;
-- CadQuery backend interface and pitch-cylinder placeholder;
-- Agent orchestration skeleton;
-- product, architecture, OSS landscape and roadmap documents;
-- tests and GitHub Actions CI.
+- CAD-style project tree and property panels;
+- analytic involute gear-pair visualization;
+- live ratio, module, load, stress, shaft and bearing screening;
+- critical release gates;
+- Agent execution trace;
+- design JSON export.
 
-The current module and shaft sizing are explicitly preliminary. Formal bending/contact strength, bearing life, fatigue, key, housing and drawing checks remain blocking milestones before manufacturing use.
+Open `web/index.html`, serve the repository with any static server, or deploy through the included `vercel.json`.
 
-## Example
+## Quick start
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -e .[dev]
-python scripts/run_mvp_demo.py examples/design_request.json
-pytest -q
+gearbox-cad-agent design \
+  --input examples/design_request.json \
+  --output artifacts/demo
 ```
 
-Example request:
-
-```json
-{
-  "power_kw": 5.5,
-  "input_speed_rpm": 960,
-  "target_ratio": 3.2,
-  "service_factor": 1.2,
-  "efficiency": 0.96,
-  "target_life_hours": 12000,
-  "gear_type": "spur",
-  "pressure_angle_deg": 20
-}
-```
-
-Expected preliminary result:
-
-- teeth: 20 / 64;
-- actual ratio: 3.2;
-- module: 3 mm;
-- center distance: 126 mm;
-- input/output shaft estimates: about 24 / 34 mm.
-
-## Target architecture
-
-- **Orchestration:** LangGraph with persistence and human approval nodes
-- **RAG:** LlamaIndex or Haystack + Qdrant + multilingual reranker
-- **Engineering core:** versioned Python calculators with golden cases
-- **CAD:** CadQuery first, OCCT/pythonOCC for geometry authority
-- **Drawings:** FreeCAD TechDraw
-- **Backend:** FastAPI + PostgreSQL + object storage
-- **Frontend:** Next.js + three.js, CAD-style workbench
-- **Tool protocol:** backend-neutral tool registry, MCP-compatible adapters where useful
-
-## Repository layout
+Generated files:
 
 ```text
-src/gearbox_cad_agent/  domain, calculations, audit, RAG, agents and CAD
-knowledge/              governed rule and evidence packs
-schemas/                external JSON contracts
-docs/                   architecture, PRD, landscape and roadmap
-examples/                reproducible design requests
-scripts/                 CLI demo
-tests/                   deterministic tests
-frontend/                UI implementation notes
+artifacts/demo/
+├── design_result.json
+├── cad_parameters.json
+├── gear_mesh_preview.svg
+└── engineering_report.html
 ```
 
-## Engineering principles
+Run quality checks:
 
-1. Deterministic core, probabilistic orchestration.
-2. Every engineering recommendation must carry source/version provenance.
-3. Units are explicit and validated.
-4. CAD output is regenerated from parameters, never edited as an opaque binary.
-5. Critical findings stop release.
-6. Model-generated code runs only in a restricted, reviewed tool boundary.
-7. Licensed standards are referenced through metadata and private storage, not copied into the public repository.
+```bash
+ruff check src tests scripts
+pytest -q
+node --check web/app.js
+```
 
-## Roadmap
+## Optional services
 
-1. standard-compliant gear and shaft calculations;
-2. governed hybrid RAG with evaluation set;
-3. involute gears, shafts, bearings and housing in CadQuery;
-4. STEP/STL export, geometry validation and interference checks;
-5. TechDraw drawings and drawing-rule audit;
-6. bounded repair loop and human approval;
-7. plugin platform for other mechanical products and commercial CAD adapters.
+### API
 
-See `docs/roadmap.md` for details.
+```bash
+pip install -e .[api]
+uvicorn gearbox_cad_agent.api.app:app --reload
+```
 
-## License
+```http
+POST /api/v1/designs/preview
+GET  /health
+```
 
-MIT for repository code. External standards, handbooks, models and supplier catalogs retain their own licenses.
+### CadQuery STEP/STL generation
+
+```bash
+pip install -e .[cad]
+```
+
+`CadQueryBackend` generates involute pinion/gear solids, bores, two shafts, separate STEP files, a STEP assembly and an STL preview. Formal profile shift, backlash, crowning, tip relief and manufacturing tolerances remain future verified capabilities.
+
+## Repository structure
+
+```text
+src/gearbox_cad_agent/
+├── agents/          deterministic workflow and future LangGraph state contract
+├── api/             optional FastAPI service
+├── audit/           release gates and design findings
+├── cad/             CAD backend protocol and CadQuery implementation
+├── calculations/    gear, load, strength, shaft, bearing and involute geometry
+├── domain/          versioned engineering data contracts
+├── rag/             traceable local retrieval and production RAG interfaces
+└── reporting/       SVG and HTML engineering bundle generation
+
+knowledge/public/    repository-authored public engineering summaries
+web/                 deployable CAD-style interactive workbench
+tests/               deterministic, geometry, workflow, report and web tests
+docs/                architecture, product requirements, research and roadmap
+```
+
+## Engineering boundary
+
+V0.2 is a strong preliminary design and product demonstrator, not a manufacturing approval tool. A critical release gate remains active until the following are implemented and independently verified:
+
+- licensed-edition ISO 6336 / AGMA / JIS root and pitting calculations;
+- dynamic, load-distribution, life, reliability and material-quality factors;
+- scuffing, lubrication and thermal checks;
+- shaft fatigue, deflection, critical speed, shoulder and keyway concentration;
+- catalog bearing selection, fits, clearance, speed and lubrication;
+- backlash, profile shift, tip relief, crowning and quality grade;
+- housing casting, stiffness, fastener, sealing and lubrication design;
+- engineering drawing, GD&T and manufacturing review.
+
+The software makes this limitation visible in output instead of silently presenting a preliminary result as production-safe.
+
+## Target production stack
+
+| Layer | Production direction |
+|---|---|
+| Workflow | LangGraph persistence, retry and human approval nodes |
+| Retrieval | LlamaIndex/Haystack + Qdrant hybrid retrieval + multilingual reranking |
+| Engineering | versioned Python calculators, rule packs and golden cases |
+| CAD | CadQuery/build123d + Open CASCADE geometry validation |
+| Drawings | FreeCAD TechDraw and drawing-rule audit |
+| Backend | FastAPI, PostgreSQL, object storage and job workers |
+| Frontend | Next.js, TypeScript and three.js CAD workbench |
+| Observability | OpenTelemetry plus complete design/evidence/artifact provenance |
+
+## License and standards
+
+Repository code is MIT licensed. Standards and commercial handbooks remain subject to their own licenses. The public repository stores metadata, original summaries, rule IDs and citation pointers—not unauthorized standards text.
