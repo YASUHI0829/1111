@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from gearbox_cad_agent.calculations.involute import generate_gear_profile
+
 
 class CadQueryBackend:
-    """Optional CadQuery implementation used from V0.2 onward."""
+    """Generate real involute spur gears and a simplified gearbox assembly."""
 
     def build(self, parameters: dict[str, float | int | str], output_dir: Path) -> list[Path]:
         try:
@@ -16,14 +18,54 @@ class CadQueryBackend:
         output_dir.mkdir(parents=True, exist_ok=True)
         module = float(parameters["module_mm"])
         z1 = int(parameters["pinion_teeth"])
+        z2 = int(parameters["gear_teeth"])
         face_width = float(parameters["face_width_mm"])
-        pitch_radius = module * z1 / 2.0
+        center_distance = float(parameters["center_distance_mm"])
+        alpha = float(parameters.get("pressure_angle_deg", 20.0))
+        d_shaft_1 = float(parameters["input_shaft_diameter_mm"])
+        d_shaft_2 = float(parameters["output_shaft_diameter_mm"])
 
-        # Deliberately a pitch-cylinder placeholder. A production gear must use
-        # a verified involute tooth generator and tolerance strategy.
-        pinion = cq.Workplane("XY").circle(pitch_radius).extrude(face_width)
-        step_path = output_dir / "pinion_pitch_placeholder.step"
-        stl_path = output_dir / "pinion_pitch_placeholder.stl"
-        exporters.export(pinion, str(step_path))
-        exporters.export(pinion, str(stl_path))
-        return [step_path, stl_path]
+        pinion = self._solid_gear(cq, module, z1, alpha, face_width, d_shaft_1)
+        gear = (
+            self._solid_gear(cq, module, z2, alpha, face_width, d_shaft_2)
+            .rotate((0, 0, 0), (0, 0, 1), 180.0 / z2)
+            .translate((center_distance, 0, 0))
+        )
+        shaft_length = face_width + 70.0
+        shaft1 = (
+            cq.Workplane("XY")
+            .circle(d_shaft_1 / 2.0)
+            .extrude(shaft_length)
+            .translate((0, 0, -35.0))
+        )
+        shaft2 = (
+            cq.Workplane("XY")
+            .circle(d_shaft_2 / 2.0)
+            .extrude(shaft_length)
+            .translate((center_distance, 0, -35.0))
+        )
+
+        pinion_path = output_dir / "pinion.step"
+        gear_path = output_dir / "gear.step"
+        assembly_path = output_dir / "gearbox_concept.step"
+        preview_stl = output_dir / "gear_pair.stl"
+        exporters.export(pinion, str(pinion_path))
+        exporters.export(gear, str(gear_path))
+        exporters.export(pinion.union(gear).union(shaft1).union(shaft2), str(preview_stl))
+
+        assembly = cq.Assembly(name="gearbox-concept")
+        assembly.add(pinion, name="pinion")
+        assembly.add(gear, name="gear")
+        assembly.add(shaft1, name="input-shaft")
+        assembly.add(shaft2, name="output-shaft")
+        assembly.save(str(assembly_path))
+        return [pinion_path, gear_path, assembly_path, preview_stl]
+
+    @staticmethod
+    def _solid_gear(cq, module: float, teeth: int, alpha: float, width: float, bore: float):
+        profile = generate_gear_profile(module, teeth, alpha, flank_points=10)
+        solid = cq.Workplane("XY").circle(profile.root_radius_mm).extrude(width)
+        for polygon in profile.tooth_polygons:
+            tooth = cq.Workplane("XY").polyline(list(polygon)).close().extrude(width)
+            solid = solid.union(tooth)
+        return solid.faces(">Z").workplane().hole(bore)

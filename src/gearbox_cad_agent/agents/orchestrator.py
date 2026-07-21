@@ -1,19 +1,20 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
-from typing import Any
+from pathlib import Path
 
 from gearbox_cad_agent.calculations.gearbox import design_single_stage_gearbox
-from gearbox_cad_agent.domain.models import DesignRequest, DesignResult
+from gearbox_cad_agent.domain.models import DesignRequest, DesignResult, Evidence
+from gearbox_cad_agent.rag.local_index import LocalKnowledgeIndex
+from gearbox_cad_agent.reporting.bundle import render_design_bundle
 
 
 class RunStage(StrEnum):
     NORMALIZE = "normalize"
     RETRIEVE = "retrieve"
     CALCULATE = "calculate"
-    CAD = "cad"
-    AUDIT = "audit"
+    REPORT = "report"
     HUMAN_REVIEW = "human_review"
     COMPLETE = "complete"
     FAILED = "failed"
@@ -23,28 +24,45 @@ class RunStage(StrEnum):
 class RunState:
     request: DesignRequest
     stage: RunStage = RunStage.NORMALIZE
-    evidence: list[dict[str, Any]] | None = None
+    evidence: tuple[Evidence, ...] = ()
     result: DesignResult | None = None
+    artifacts: dict[str, str] | None = None
     error: str | None = None
 
 
-def run_mvp(state: RunState) -> RunState:
-    """Deterministic orchestration skeleton.
+def run_engineering_workflow(
+    state: RunState,
+    *,
+    knowledge_dir: Path | None = None,
+    output_dir: Path | None = None,
+) -> RunState:
+    """Run the dependency-free engineering workflow.
 
-    LangGraph should replace this function when persistence, retries and human
-    approval nodes are added. The domain tools must remain deterministic.
+    The state contract is deliberately compatible with later LangGraph persistence.
     """
     try:
         state.request.validate()
         state.stage = RunStage.RETRIEVE
-        state.evidence = []  # RAG integration point
+        if knowledge_dir is not None and knowledge_dir.exists():
+            index = LocalKnowledgeIndex.from_directory(knowledge_dir)
+            state.evidence = index.search(
+                "gear tooth bending shaft bearing life agent release involute geometry", top_k=4
+            )
         state.stage = RunStage.CALCULATE
-        state.result = design_single_stage_gearbox(state.request)
-        state.stage = RunStage.AUDIT
+        result = design_single_stage_gearbox(state.request)
+        state.result = replace(result, evidence=state.evidence)
+        if output_dir is not None:
+            state.stage = RunStage.REPORT
+            paths = render_design_bundle(state.request, state.result, output_dir)
+            state.artifacts = {name: str(path) for name, path in paths.items()}
         state.stage = RunStage.HUMAN_REVIEW
         state.stage = RunStage.COMPLETE
         return state
-    except Exception as exc:  # boundary for workflow error capture
+    except Exception as exc:
         state.stage = RunStage.FAILED
-        state.error = str(exc)
+        state.error = f"{type(exc).__name__}: {exc}"
         return state
+
+
+# Backward-compatible name.
+run_mvp = run_engineering_workflow

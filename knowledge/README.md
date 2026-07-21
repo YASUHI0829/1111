@@ -1,16 +1,22 @@
 # Knowledge governance
 
-This public repository stores only metadata, open references, synthetic examples and machine-readable rules whose redistribution is permitted.
+Do not commit unlicensed standards or manuals to this directory.
 
-Licensed ISO/JIS/GB/AGMA standards, commercial handbooks and enterprise documents must remain in private object storage. Their catalog records should contain source organization, identifier, edition, effective date, supersession status, jurisdiction, license notes and content hash.
+Recommended structure:
 
-Every executable engineering rule should include:
+- `metadata/`: standard number, title, version, effective date, superseded status.
+- `rules/`: executable YAML/JSON rules written from legally usable sources.
+- `evaluations/`: retrieval questions, expected citations and counterexamples.
+- `examples/`: public-domain or user-authored design cases.
 
-- stable rule ID;
-- formula/tool version;
-- applicable component and design phase;
-- unit contract;
-- source locator and document version;
-- validity conditions;
-- severity and release behavior;
-- golden cases and counterexamples.
+Every executable rule should record:
+
+- `rule_id`
+- `source_document_id`
+- `source_locator`
+- `version`
+- `applicability`
+- `formula_or_condition`
+- `units`
+- `review_status`
+- `reviewer`

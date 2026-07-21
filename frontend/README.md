@@ -1,24 +1,9 @@
-# Frontend plan
+# Frontend
 
-Target stack: Next.js, TypeScript and three.js/react-three-fiber.
+The deployable zero-dependency engineering workbench currently lives in `web/`.
+It implements a CAD-style layout, interactive deterministic concept calculation,
+analytic involute SVG generation, engineering findings, Agent trace and JSON export.
 
-## CAD-style workspace
-
-- left panel: project tree, design request, parts, calculations and artifacts;
-- center: 3D viewport with section, measure, explode and comparison modes;
-- right panel: properties, dimensions, materials, fits, evidence and audit findings;
-- bottom panel: Agent state, retrieval evidence, calculation logs, errors and run diffs;
-- top toolbar: project/version, rule pack, regenerate, export and approval state.
-
-## Required screens
-
-1. project dashboard;
-2. requirement intake;
-3. design run timeline;
-4. calculation and evidence inspector;
-5. 3D assembly workspace;
-6. drawing workspace;
-7. audit and remediation view;
-8. run comparison and approval view.
-
-The frontend must distinguish clearly between preliminary, verified and blocked outputs.
+The production migration path is Next.js + TypeScript + three.js, consuming the
+FastAPI endpoint under `/api/v1/designs/preview`. The static workbench remains a
+useful offline demonstrator and visual regression target.

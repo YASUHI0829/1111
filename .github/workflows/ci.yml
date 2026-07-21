@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, develop, "feature/**"]
+    branches: [main, develop, "feature/**", "agent/**"]
   pull_request:
     branches: [main, develop]
 
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,4 +21,9 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -e .[dev]
       - run: ruff check src tests scripts
-      - run: pytest -q
+      - run: pytest --maxfail=1
+      - run: gearbox-cad-agent design --input examples/design_request.json --output artifacts/ci-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engineering-demo-py${{ matrix.python-version }}
+          path: artifacts/ci-demo

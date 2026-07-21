@@ -1,4 +1,5 @@
 {
+  "project_name": "5.5 kW industrial gearbox concept",
   "power_kw": 5.5,
   "input_speed_rpm": 960,
   "target_ratio": 3.2,
@@ -6,5 +7,17 @@
   "efficiency": 0.96,
   "target_life_hours": 12000,
   "gear_type": "spur",
-  "pressure_angle_deg": 20
+  "pressure_angle_deg": 20.0,
+  "desired_bending_safety": 1.35,
+  "shaft_bearing_span_mm": 160.0,
+  "pinion_material": {
+    "name": "normalized medium-carbon steel",
+    "allowable_bending_mpa": 420,
+    "allowable_shaft_stress_mpa": 85
+  },
+  "gear_material": {
+    "name": "normalized medium-carbon steel",
+    "allowable_bending_mpa": 420,
+    "allowable_shaft_stress_mpa": 85
+  }
 }

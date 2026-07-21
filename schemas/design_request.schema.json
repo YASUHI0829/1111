@@ -1,9 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.com/schemas/design_request.schema.json",
-  "title": "Single-stage gearbox design request",
+  "title": "SingleStageGearboxDesignRequest",
   "type": "object",
-  "additionalProperties": false,
   "required": ["power_kw", "input_speed_rpm", "target_ratio"],
   "properties": {
     "power_kw": {"type": "number", "exclusiveMinimum": 0},
@@ -13,6 +11,7 @@
     "efficiency": {"type": "number", "exclusiveMinimum": 0, "maximum": 1.0, "default": 0.96},
     "target_life_hours": {"type": "number", "exclusiveMinimum": 0, "default": 8000},
     "gear_type": {"enum": ["spur", "helical"], "default": "spur"},
-    "pressure_angle_deg": {"type": "number", "default": 20}
-  }
+    "pressure_angle_deg": {"type": "number", "default": 20.0}
+  },
+  "additionalProperties": false
 }
